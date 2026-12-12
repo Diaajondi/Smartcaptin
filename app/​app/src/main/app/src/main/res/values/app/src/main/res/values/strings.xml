@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Smart Captain</string>
-    <string name="accessibility_service_description">خدمة القبطان الذكي لقراءة تفاصيل عروض الرحلات وقبولها أو تخطيها تلقائياً حسب معايير السائق.</string>
-</resources>
