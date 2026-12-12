@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SmartCaptain" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/cobalt_primary</item>
+        <item name="colorPrimaryVariant">@color/cobalt_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/terracotta_accent</item>
+        <item name="android:windowBackground">@color/bg_sand</item>
+        <item name="android:statusBarColor">@color/bg_sand</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
