@@ -1,12 +1,18 @@
+
 name: Build Smart Captain APK
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -16,36 +22,54 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
           distribution: temurin
+          java-version: '17'
 
-      - name: Setup Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Extract Android project
         run: |
-          unzip -o SmartCaptain_GitHub_Test.zip -d .
-          ls -la SmartCaptain_GitHub_Test
-          test -f SmartCaptain_GitHub_Test/app/build.gradle.kts
+          echo "Checking ZIP file..."
+          ls -la
 
-      - name: Check Android project
-        working-directory: SmartCaptain_GitHub_Test
-        run: |
-          echo "Checking Android application..."
-          cat settings.gradle.kts
-          cat app/build.gradle.kts
-          gradle projects --no-daemon
-          gradle :app:tasks --all --no-daemon
+          if [ ! -f "SmartCaptain_Jeeny_Read_Fix.zip" ]; then
+            echo "ERROR: ZIP file not found!"
+            exit 1
+          fi
+
+          mkdir -p extracted
+          unzip -o SmartCaptain_Jeeny_Read_Fix.zip -d extracted
+
+          echo "Checking Android project..."
+          test -f extracted/SmartCaptain_GitHub_Test/settings.gradle.kts
+          test -f extracted/SmartCaptain_GitHub_Test/app/build.gradle.kts
+
+          echo "Project found successfully."
 
       - name: Build Debug APK
-        working-directory: SmartCaptain_GitHub_Test
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          gradle --no-daemon \
+            -p extracted/SmartCaptain_GitHub_Test \
+            :app:assembleDebug
+
+      - name: Check APK
+        run: |
+          APK="extracted/SmartCaptain_GitHub_Test/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK was not generated!"
+            exit 1
+          fi
+
+          ls -lh "$APK"
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: SmartCaptain-Debug-APK
-          path: SmartCaptain_GitHub_Test/app/build/outputs/apk/debug/app-debug.apk
+          name: SmartCaptain-debug-apk
+          path: extracted/SmartCaptain_GitHub_Test/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          
