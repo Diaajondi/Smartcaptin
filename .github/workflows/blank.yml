@@ -23,8 +23,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Generate Gradle Wrapper if missing
+        run: |
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.9 --distribution-type bin
+          fi
+          chmod +x gradlew
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -34,3 +38,4 @@ jobs:
         with:
           name: SmartCaptain-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          
