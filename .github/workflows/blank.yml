@@ -24,27 +24,28 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      # استخراج ملفات المشروع
       - name: Extract Android project
         run: |
           unzip -o SmartCaptain_GitHub_Test.zip -d .
-          ls -la
-          test -f app/build.gradle.kts
+          ls -la SmartCaptain_GitHub_Test
+          test -f SmartCaptain_GitHub_Test/app/build.gradle.kts
 
-      # فحص مهام Android
-      - name: Check Android tasks
+      - name: Check Android project
+        working-directory: SmartCaptain_GitHub_Test
         run: |
+          echo "Checking Android application..."
+          cat settings.gradle.kts
+          cat app/build.gradle.kts
           gradle projects --no-daemon
           gradle :app:tasks --all --no-daemon
 
-      # بناء APK
       - name: Build Debug APK
+        working-directory: SmartCaptain_GitHub_Test
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
-      # حفظ APK
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: SmartCaptain-Debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: SmartCaptain_GitHub_Test/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
